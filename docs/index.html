@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modern Data Engineering Visual Lab | dbt, Dataform, Airflow &amp; PySpark</title>
+  <meta name="description" content="Beginner-friendly visual companion to gcp-pde-hands-on covering dbt/Dataform transformations, Airflow DAG orchestration, PySpark/Beam distributed compute, Medallion storage, and governance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261220a">
+  <script>try{var s=localStorage.getItem('theme');if(s)document.documentElement.setAttribute('data-theme',s);}catch(e){}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <div class="brand-group">
+        <a class="back-link" href="https://amirthaganeshp.github.io/">← Portfolio</a>
+        <span class="sep">/</span>
+        <span class="brand-title">Modern Data Engineering Lab</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn-outline" href="https://github.com/amirthaganeshp/gcp-pde-hands-on" target="_blank" rel="noopener">gcp-pde-hands-on ↗</a>
+        <a class="btn-outline" href="https://github.com/amirthaganeshp/modern-data-engineering-lab" target="_blank" rel="noopener">GitHub Repo →</a>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">dbt / Dataform · Airflow Orchestration · PySpark &amp; Beam · Medallion Lakehouse</p>
+      <h1>Modern Data Engineering — Visually Explained</h1>
+      <p class="lead">
+        Zero-jargon visual companion to <strong><code>gcp-pde-hands-on</code></strong>: learn how raw data flows from <strong>Bronze → Silver → Gold</strong>, how <strong>dbt / Dataform</strong> build tested SQL lineage, how <strong>Airflow DAGs</strong> handle failures &amp; retries, and why <strong>PySpark Wide Shuffles</strong> cost time and money!
+      </p>
+      <div class="chap-pills">
+        <a href="#chGlossary">0. Plain-English Glossary</a>
+        <a href="#chPipe">1. End-to-End Pipeline Map</a>
+        <a href="#chDbt">2. dbt &amp; Dataform</a>
+        <a href="#chAirflow">3. Airflow DAG Simulator</a>
+        <a href="#chSpark">4. PySpark Shuffles</a>
+        <a href="#chStorage">5. Storage Picker</a>
+        <a href="#chMods">6. Guides &amp; PDE Bridge</a>
+      </div>
+    </section>
+
+    <section id="chGlossary" class="panel section">
+      <div class="sec-head row-between">
+        <div>
+          <h2>0. Start Here: Plain-English Glossary (Zero Jargon!)</h2>
+          <p>Filter by topic or search any data engineering term to see its simple meaning &amp; everyday analogy.</p>
+        </div>
+        <div id="glossTabs" class="seg-buttons"></div>
+      </div>
+      <div class="inline-controls">
+        <input id="glossSearch" type="text" placeholder="Search (e.g., ELT, Medallion, dbt, DAG, Shuffle, CDC)..." style="width:100%;max-width:380px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;">
+      </div>
+      <div id="glossGrid" class="card-grid-3"></div>
+    </section>
+
+    <section id="chPipe" class="panel section">
+      <div class="sec-head">
+        <h2>1. End-to-End Pipeline Map (Medallion Architecture)</h2>
+        <p>Follow data from raw sources through <strong>Bronze → Silver → Gold</strong>, mapped straight to <code>gcp-pde-hands-on</code> folders.</p>
+      </div>
+      <div id="pipeSvg" class="chart-wrap"></div>
+    </section>
+
+    <section id="chDbt" class="panel section">
+      <div class="sec-head row-between">
+        <div>
+          <h2>2. dbt &amp; Dataform (SQLX): Materializations &amp; Lineage</h2>
+          <p>Click a materialization type to see how it stores data, cost tradeoffs, and when to use it.</p>
+        </div>
+        <div id="dbtTabs" class="seg-buttons"></div>
+      </div>
+      <div id="dbtSvg" class="chart-wrap" style="margin-bottom:10px;"></div>
+      <div id="dbtCards" class="card-grid-3"></div>
+    </section>
+
+    <section id="chAirflow" class="section two-col">
+      <div class="panel">
+        <div class="sec-head">
+          <h2>3. Airflow DAG Execution Simulator</h2>
+          <p>Simulate a healthy run, a failure inside <code>transform</code> (watching <code>publish</code> flip to <strong>UPSTREAM_FAILED</strong>), or a clean retry!</p>
+        </div>
+        <div class="inline-controls">
+          <button id="dagOkBtn" type="button" class="mini-btn">Run Healthy DAG ✓</button>
+          <button id="dagFailBtn" type="button" class="mini-btn secondary">Fail transform ⚠</button>
+          <button id="dagRetryBtn" type="button" class="mini-btn secondary">Retry Failed</button>
+        </div>
+        <div id="dagSvg" class="chart-wrap"></div>
+        <div id="dagMeta" class="meta-bar"></div>
+      </div>
+
+      <div id="chSpark" class="panel">
+        <div class="sec-head row-between">
+          <div>
+            <h2>4. PySpark: Narrow vs Wide Shuffles</h2>
+            <p>See why <code>filter()</code> stays fast on each worker while <code>groupBy()/join()</code> shuffles rows across the network!</p>
+          </div>
+          <div id="sparkTabs" class="seg-buttons"></div>
+        </div>
+        <div class="inline-controls">
+          <label>Partitions / Workers: <strong id="spPartVal">4</strong> <input id="spPart" type="range" min="2" max="6" step="1" value="4"></label>
+          <label><input id="spBcast" type="checkbox"> Broadcast Small Table</label>
+        </div>
+        <div id="sparkSvg" class="chart-wrap"></div>
+        <div id="sparkMeta" class="meta-bar"></div>
+      </div>
+    </section>
+
+    <section id="chStorage" class="panel section">
+      <div class="sec-head">
+        <h2>5. Modern Storage &amp; Processing Picker</h2>
+        <p>Click any GCP / open-source layer to see when to pick it vs alternatives.</p>
+      </div>
+      <div id="storTabs" class="seg-buttons" style="margin-bottom:10px;"></div>
+      <div id="storCards" class="card-grid-3"></div>
+    </section>
+
+    <section id="chMods" class="panel section">
+      <div class="sec-head">
+        <h2>6. Guides &amp; <code>gcp-pde-hands-on</code> Bridge</h2>
+        <p>Click any card to open the Markdown handbook or runnable GCP lab folder directly on GitHub.</p>
+      </div>
+      <div id="modGrid" class="card-grid"></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Built from <a href="https://github.com/amirthaganeshp/modern-data-engineering-lab" target="_blank" rel="noopener">modern-data-engineering-lab</a> · Companion to <a href="https://github.com/amirthaganeshp/gcp-pde-hands-on" target="_blank" rel="noopener">gcp-pde-hands-on</a></span>
+  </footer>
+  <script src="app.js?v=20261220a" defer></script>
+</body>
+</html>
