@@ -153,12 +153,34 @@ function renderProc() {
   document.getElementById('procTabs').innerHTML = Object.entries(PROCS).map(([id, o]) => `<button type="button" class="seg-btn ${id === procId ? 'active' : ''}" data-id="${id}">${o.lbl}</button>`).join('');
   document.getElementById('procTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { procId = b.dataset.id; renderProc(); }));
   const p = PROCS[procId];
-  const visual = procId === 'batch'
-    ? '<rect x="36" y="28" width="110" height="36" rx="6" fill="rgba(56,189,248,0.28)" stroke="#38bdf8"/><text x="91" y="50" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">12:00 AM Chunk</text><rect x="210" y="28" width="110" height="36" rx="6" fill="rgba(56,189,248,0.28)" stroke="#38bdf8"/><text x="265" y="50" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">Next Day Chunk</text>'
-    : procId === 'micro'
-      ? [0, 1, 2, 3, 4].map((i) => `<rect x="${22 + i * 74}" y="30" width="58" height="32" rx="5" fill="rgba(167,139,250,0.28)" stroke="#a78bfa"/><text x="${51 + i * 74}" y="50" text-anchor="middle" fill="var(--text)" font-size="9">5s #${i + 1}</text>`).join('')
-      : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<circle cx="${34 + i * 48}" cy="46" r="11" fill="rgba(52,211,153,0.35)" stroke="#34d399"/><text x="${34 + i * 48}" y="50" text-anchor="middle" fill="var(--text)" font-size="8.5" font-weight="700">e${i + 1}</text>`).join('');
-  document.getElementById('procSvg').innerHTML = `<svg viewBox="0 0 400 84">${visual}<line x1="16" y1="70" x2="384" y2="70" stroke="var(--border)"/><text x="200" y="81" text-anchor="middle" fill="var(--muted)" font-size="9">Time → · Latency: ${p.lat}</text></svg>`;
+  const hi = (id) => (id === procId ? '1' : '0.32');
+  const stroke = (id, col) => (id === procId ? col : 'var(--border)');
+  document.getElementById('procSvg').innerHTML = `
+  <svg viewBox="0 0 410 156">
+    <text x="12" y="16" fill="var(--muted)" font-size="8.5" font-weight="700">COMPARE ALL 3 MODES (Active mode highlighted)</text>
+    <g opacity="${hi('batch')}">
+      <text x="12" y="43" fill="#38bdf8" font-size="9.5" font-weight="700">Batch</text>
+      <rect x="78" y="26" width="110" height="26" rx="5" fill="rgba(56,189,248,0.22)" stroke="${stroke('batch', '#38bdf8')}" stroke-width="1.8"/>
+      <text x="133" y="43" text-anchor="middle" fill="var(--text)" font-size="8.5">12 AM Truckload</text>
+      <rect x="218" y="26" width="110" height="26" rx="5" fill="rgba(56,189,248,0.22)" stroke="${stroke('batch', '#38bdf8')}" stroke-width="1.8"/>
+      <text x="273" y="43" text-anchor="middle" fill="var(--text)" font-size="8.5">Next Day Batch</text>
+      <text x="336" y="43" fill="var(--muted)" font-size="8">Hrs</text>
+    </g>
+    <g opacity="${hi('micro')}">
+      <text x="12" y="83" fill="#a78bfa" font-size="9.5" font-weight="700">Micro</text>
+      ${[0, 1, 2, 3].map((i) => `<rect x="${78 + i * 64}" y="66" width="54" height="26" rx="5" fill="rgba(167,139,250,0.24)" stroke="${stroke('micro', '#a78bfa')}" stroke-width="1.8"/><text x="${105 + i * 64}" y="83" text-anchor="middle" fill="var(--text)" font-size="8.2">5s Win</text>`).join('')}
+      <text x="336" y="83" fill="var(--muted)" font-size="8">Secs</text>
+    </g>
+    <g opacity="${hi('stream')}">
+      <text x="12" y="123" fill="#34d399" font-size="9.5" font-weight="700">Stream</text>
+      <line x1="78" y1="118" x2="328" y2="118" stroke="#34d399" stroke-width="1.4" stroke-dasharray="3,2"/>
+      ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<circle cx="${92 + i * 38}" cy="118" r="9.5" fill="rgba(52,211,153,0.32)" stroke="${stroke('stream', '#34d399')}" stroke-width="1.6"/><text x="${92 + i * 38}" y="121" text-anchor="middle" fill="var(--text)" font-size="7.5" font-weight="700">e${i + 1}</text>`).join('')}
+      <line x1="258" y1="100" x2="258" y2="134" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="3,2"/>
+      <text x="258" y="146" text-anchor="middle" fill="#fb923c" font-size="7.5" font-weight="700">Watermark (handles late events)</text>
+      <text x="336" y="122" fill="var(--muted)" font-size="8">ms</text>
+    </g>
+    <text x="16" y="148" fill="var(--muted)" font-size="8.2">Time →</text>
+  </svg>`;
   document.getElementById('procMeta').innerHTML = `<strong>${p.lbl} (${p.lat}):</strong> ${p.note} <em>Tools: ${p.tools}.</em>`;
 }
 
@@ -216,19 +238,48 @@ document.getElementById('dagFailBtn').addEventListener('click', () => { dagMode 
 document.getElementById('dagRetryBtn').addEventListener('click', () => { dagMode = 'ok'; renderDag(); });
 
 // --- 3B. Airflow Orchestrator Deep Dive Concepts ---
-let afId = 'dag';
+let afId = 'xcom';
 const AF_CONCEPTS = {
-  dag: { lbl: 'DAG & Schedule', body: '<strong>DAG (Directed Acyclic Graph):</strong> A Python blueprint listing tasks, arrows (<code>extract &gt;&gt; transform</code>), and a cron schedule (<code>@daily</code>). <em>Acyclic</em> means no infinite loops!' },
-  ops: { lbl: 'Operators', body: '<strong>Operators = Task Templates:</strong> <code>BashOperator</code> (shell), <code>PythonOperator</code> (glue code), <code>BigQueryInsertJobOperator</code> (SQL), <code>DataprocCreateBatchOperator</code> (PySpark). One operator = 1 task.' },
-  sensors: { lbl: 'Sensors', body: '<strong>Sensors wait for conditions</strong> (like a CSV landing in GCS). Always set <code>mode="reschedule"</code> in production so waiting tasks release their worker slot!' },
-  xcom: { lbl: 'XComs', body: '<strong>XCom = Tiny Mailbox</strong> for passing small metadata (e.g., row count or file path) between tasks. <em>Never pass big DataFrames through XCom</em> — write files to GCS instead!' },
-  retry: { lbl: 'Retries & Backfills', body: 'Set <code>retries=2</code> + alerts on failure. Always use <code>{{ ds }}</code> (logical date) instead of <code>datetime.now()</code> so historical <strong>backfills</strong> are 100% reproducible.' },
-  pools: { lbl: 'Pools & Idempotency', body: '<strong>Pools</strong> cap concurrent tasks so you don’t crash source DBs. <strong>Idempotency</strong> (date-partitioned <code>MERGE</code> / <code>DELETE+INSERT</code>) guarantees re-runs never duplicate rows.' },
-  thin: { lbl: 'Thin Orchestrator', body: '<strong>Golden Rule:</strong> Airflow is the <em>conductor</em>, not the musician! Keep Airflow lightweight — delegate heavy crunching to <strong>BigQuery, dbt, Spark, or Dataflow</strong>.' },
+  dag: {
+    lbl: 'DAG & Schedule',
+    body: '<strong>DAG (Directed Acyclic Graph):</strong> A Python blueprint listing tasks, arrows (<code>extract &gt;&gt; transform</code>), and a cron schedule (<code>@daily</code>). <em>Acyclic</em> means no infinite loops!',
+    svg: () => `<svg viewBox="0 0 404 96"><rect x="12" y="24" width="78" height="38" rx="7" fill="rgba(56,189,248,0.18)" stroke="#38bdf8"/><text x="51" y="47" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="700">02:00 UTC</text><line x1="90" y1="43" x2="118" y2="43" stroke="#38bdf8" stroke-width="2"/><rect x="118" y="24" width="78" height="38" rx="7" fill="rgba(52,211,153,0.18)" stroke="#34d399"/><text x="157" y="47" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="700">extract</text><line x1="196" y1="43" x2="224" y2="43" stroke="#34d399" stroke-width="2"/><rect x="224" y="24" width="78" height="38" rx="7" fill="rgba(167,139,250,0.18)" stroke="#a78bfa"/><text x="263" y="47" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="700">transform</text><line x1="302" y1="43" x2="326" y2="43" stroke="#fb923c" stroke-width="2"/><rect x="326" y="24" width="66" height="38" rx="7" fill="rgba(251,146,60,0.18)" stroke="#fb923c"/><text x="359" y="47" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="700">publish</text><text x="202" y="84" text-anchor="middle" fill="var(--muted)" font-size="9">Strict one-way arrows (no cycles allowed!)</text></svg>`,
+  },
+  ops: {
+    lbl: 'Operators',
+    body: '<strong>Operators = Task Templates:</strong> <code>BashOperator</code> (shell), <code>PythonOperator</code> (glue code), <code>BigQueryInsertJobOperator</code> (SQL), <code>DataprocCreateBatchOperator</code> (PySpark). One operator = 1 task.',
+    svg: () => `<svg viewBox="0 0 404 96"><rect x="14" y="20" width="84" height="44" rx="7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/><text x="56" y="40" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="700">BashOperator</text><text x="56" y="54" text-anchor="middle" fill="var(--muted)" font-size="8">dbt build</text><rect x="110" y="20" width="88" height="44" rx="7" fill="rgba(52,211,153,0.16)" stroke="#34d399"/><text x="154" y="40" text-anchor="middle" fill="#34d399" font-size="9" font-weight="700">PythonOp</text><text x="154" y="54" text-anchor="middle" fill="var(--muted)" font-size="8">API call / glue</text><rect x="210" y="20" width="88" height="44" rx="7" fill="rgba(167,139,250,0.16)" stroke="#a78bfa"/><text x="254" y="40" text-anchor="middle" fill="#a78bfa" font-size="9" font-weight="700">BigQueryOp</text><text x="254" y="54" text-anchor="middle" fill="var(--muted)" font-size="8">SQL merge</text><rect x="310" y="20" width="80" height="44" rx="7" fill="rgba(251,146,60,0.16)" stroke="#fb923c"/><text x="350" y="40" text-anchor="middle" fill="#fb923c" font-size="9" font-weight="700">DataprocOp</text><text x="350" y="54" text-anchor="middle" fill="var(--muted)" font-size="8">PySpark job</text><text x="202" y="84" text-anchor="middle" fill="var(--muted)" font-size="9">Pre-built blueprints triggering external engines cleanly</text></svg>`,
+  },
+  sensors: {
+    lbl: 'Sensors',
+    body: '<strong>Sensors wait for conditions</strong> (like a CSV landing in GCS). Always set <code>mode="reschedule"</code> in production so waiting tasks release their worker slot!',
+    svg: () => `<svg viewBox="0 0 404 96"><rect x="16" y="16" width="176" height="58" rx="8" fill="rgba(244,63,94,0.12)" stroke="#f43f5e"/><text x="104" y="34" text-anchor="middle" fill="#f43f5e" font-size="9.5" font-weight="700">mode="poke" (Blocks Slot!)</text><text x="104" y="50" text-anchor="middle" fill="var(--text)" font-size="8.5">Holds worker busy sleeping...</text><text x="104" y="64" text-anchor="middle" fill="var(--muted)" font-size="8">File yet? No → wait 60s...</text><rect x="212" y="16" width="176" height="58" rx="8" fill="rgba(52,211,153,0.14)" stroke="#34d399"/><text x="300" y="34" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="700">mode="reschedule" ★</text><text x="300" y="50" text-anchor="middle" fill="var(--text)" font-size="8.5">Frees worker slot between checks</text><text x="300" y="64" text-anchor="middle" fill="var(--muted)" font-size="8">Other DAGs keep running!</text><text x="202" y="88" text-anchor="middle" fill="var(--muted)" font-size="8.5">Use reschedule for any wait longer than a couple minutes</text></svg>`,
+  },
+  xcom: {
+    lbl: 'XComs',
+    body: '<strong>XCom = Tiny Mailbox</strong> for passing small metadata (e.g., row count or file path) between tasks. <em>Never pass big DataFrames through XCom</em> — write files to GCS instead!',
+    svg: () => `<svg viewBox="0 0 404 108"><rect x="12" y="20" width="96" height="44" rx="7" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.8"/><text x="60" y="39" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-weight="700">Task A</text><text x="60" y="53" text-anchor="middle" fill="var(--text)" font-size="8">rows = 1,420</text><line x1="108" y1="42" x2="148" y2="42" stroke="#34d399" stroke-width="2"/><rect x="148" y="16" width="108" height="52" rx="8" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="2"/><text x="202" y="36" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="700">✓ XCom Mailbox</text><text x="202" y="50" text-anchor="middle" fill="var(--text)" font-size="8">"gs://raw/01.parquet"</text><text x="202" y="61" text-anchor="middle" fill="var(--muted)" font-size="7.5">(KB metadata DB)</text><line x1="256" y1="42" x2="296" y2="42" stroke="#34d399" stroke-width="2"/><rect x="296" y="20" width="96" height="44" rx="7" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="1.8"/><text x="344" y="39" text-anchor="middle" fill="#a78bfa" font-size="9.5" font-weight="700">Task B</text><text x="344" y="53" text-anchor="middle" fill="var(--text)" font-size="8">Reads GCS path</text><rect x="64" y="76" width="276" height="22" rx="5" fill="rgba(244,63,94,0.14)" stroke="#f43f5e"/><text x="202" y="91" text-anchor="middle" fill="#f43f5e" font-size="8.5" font-weight="700">✗ NEVER push 5 GB DataFrames into XCom (crashes DB!)</text></svg>`,
+  },
+  retry: {
+    lbl: 'Retries & Backfills',
+    body: 'Set <code>retries=2</code> + alerts on failure. Always use <code>{{ ds }}</code> (logical date) instead of <code>datetime.now()</code> so historical <strong>backfills</strong> are 100% reproducible.',
+    svg: () => `<svg viewBox="0 0 404 96"><rect x="16" y="22" width="110" height="40" rx="7" fill="rgba(251,146,60,0.18)" stroke="#fb923c"/><text x="71" y="40" text-anchor="middle" fill="#fb923c" font-size="9" font-weight="700">Backfill 2026-12-01</text><text x="71" y="54" text-anchor="middle" fill="var(--text)" font-size="8">ds = "2026-12-01"</text><rect x="146" y="22" width="110" height="40" rx="7" fill="rgba(251,146,60,0.18)" stroke="#fb923c"/><text x="201" y="40" text-anchor="middle" fill="#fb923c" font-size="9" font-weight="700">Backfill 2026-12-02</text><text x="201" y="54" text-anchor="middle" fill="var(--text)" font-size="8">ds = "2026-12-02"</text><rect x="276" y="22" width="112" height="40" rx="7" fill="rgba(52,211,153,0.18)" stroke="#34d399"/><text x="332" y="40" text-anchor="middle" fill="#34d399" font-size="9" font-weight="700">Retry #2 → SUCCESS</text><text x="332" y="54" text-anchor="middle" fill="var(--text)" font-size="8">After 5m backoff</text><text x="202" y="82" text-anchor="middle" fill="var(--muted)" font-size="8.8">Always filter by {{ ds }} — never datetime.now()!</text></svg>`,
+  },
+  pools: {
+    lbl: 'Pools & Idempotency',
+    body: '<strong>Pools</strong> cap concurrent tasks so you don’t crash source DBs. <strong>Idempotency</strong> (date-partitioned <code>MERGE</code> / <code>DELETE+INSERT</code>) guarantees re-runs never duplicate rows.',
+    svg: () => `<svg viewBox="0 0 404 96"><rect x="18" y="18" width="170" height="54" rx="8" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/><text x="103" y="36" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-weight="700">Pool: prod_db (max 2)</text><rect x="34" y="44" width="60" height="18" rx="4" fill="#34d399" opacity="0.75"/><text x="64" y="56" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="700">Running 1</text><rect x="106" y="44" width="60" height="18" rx="4" fill="#34d399" opacity="0.75"/><text x="136" y="56" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="700">Running 2</text><rect x="214" y="18" width="172" height="54" rx="8" fill="rgba(167,139,250,0.16)" stroke="#a78bfa"/><text x="300" y="36" text-anchor="middle" fill="#a78bfa" font-size="9.5" font-weight="700">Idempotent Partition Write</text><text x="300" y="54" text-anchor="middle" fill="var(--text)" font-size="8.2">Run 1× = Run 5× (0 dupes!)</text><text x="202" y="88" text-anchor="middle" fill="var(--muted)" font-size="8.8">Protects prod DBs &amp; makes retries completely safe</text></svg>`,
+  },
+  thin: {
+    lbl: 'Thin Orchestrator',
+    body: '<strong>Golden Rule:</strong> Airflow is the <em>conductor</em>, not the musician! Keep Airflow lightweight — delegate heavy crunching to <strong>BigQuery, dbt, Spark, or Dataflow</strong>.',
+    svg: () => `<svg viewBox="0 0 404 96"><rect x="142" y="12" width="120" height="30" rx="7" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-width="2"/><text x="202" y="31" text-anchor="middle" fill="#fb923c" font-size="9.5" font-weight="700">Airflow (Conductor)</text><line x1="170" y1="42" x2="72" y2="62" stroke="var(--muted)" stroke-width="1.8"/><line x1="202" y1="42" x2="202" y2="62" stroke="var(--muted)" stroke-width="1.8"/><line x1="234" y1="42" x2="332" y2="62" stroke="var(--muted)" stroke-width="1.8"/><rect x="20" y="62" width="104" height="24" rx="5" fill="rgba(56,189,248,0.2)" stroke="#38bdf8"/><text x="72" y="78" text-anchor="middle" fill="var(--text)" font-size="8.8" font-weight="700">BigQuery / dbt</text><rect x="150" y="62" width="104" height="24" rx="5" fill="rgba(52,211,153,0.2)" stroke="#34d399"/><text x="202" y="78" text-anchor="middle" fill="var(--text)" font-size="8.8" font-weight="700">PySpark / Dataproc</text><rect x="280" y="62" width="104" height="24" rx="5" fill="rgba(167,139,250,0.2)" stroke="#a78bfa"/><text x="332" y="78" text-anchor="middle" fill="var(--text)" font-size="8.8" font-weight="700">Beam / Dataflow</text></svg>`,
+  },
 };
 function renderAf() {
   document.getElementById('afTabs').innerHTML = Object.entries(AF_CONCEPTS).map(([id, o]) => `<button type="button" class="seg-btn ${id === afId ? 'active' : ''}" data-id="${id}">${o.lbl}</button>`).join('');
   document.getElementById('afTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { afId = b.dataset.id; renderAf(); }));
+  document.getElementById('afSvg').innerHTML = AF_CONCEPTS[afId].svg();
   document.getElementById('afCard').innerHTML = AF_CONCEPTS[afId].body;
 }
 
