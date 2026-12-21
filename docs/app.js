@@ -7,6 +7,43 @@ if (t) {
   });
 }
 
+// --- 0A. Data Engineering Lifecycle (5 Stages) & 6 Core Undercurrents ---
+document.getElementById('lifeSvg').innerHTML = `
+<svg viewBox="0 0 760 154">
+  <rect x="14" y="14" width="132" height="58" rx="9" fill="rgba(148,163,184,0.16)" stroke="var(--muted)" stroke-width="1.8"/><text x="80" y="39" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">1. Generation</text><text x="80" y="57" text-anchor="middle" fill="var(--muted)" font-size="9">OLTP · Apps · IoT · APIs</text>
+  <line x1="146" y1="43" x2="168" y2="43" stroke="#38bdf8" stroke-width="2.2"/>
+  <rect x="168" y="14" width="128" height="58" rx="9" fill="rgba(251,146,60,0.16)" stroke="#fb923c" stroke-width="2"/><text x="232" y="39" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">2. Storage</text><text x="232" y="57" text-anchor="middle" fill="var(--muted)" font-size="9">GCS/S3 · Lakehouse · BQ</text>
+  <line x1="296" y1="43" x2="318" y2="43" stroke="#38bdf8" stroke-width="2.2"/>
+  <rect x="318" y="14" width="128" height="58" rx="9" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="382" y="39" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">3. Ingestion</text><text x="382" y="57" text-anchor="middle" fill="var(--muted)" font-size="9">Batch · CDC · Streaming</text>
+  <line x1="446" y1="43" x2="468" y2="43" stroke="#34d399" stroke-width="2.2"/>
+  <rect x="468" y="14" width="136" height="58" rx="9" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="2"/><text x="536" y="39" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">4. Transformation</text><text x="536" y="57" text-anchor="middle" fill="var(--muted)" font-size="9">Bronze→Silver→Gold · Star</text>
+  <line x1="604" y1="43" x2="626" y2="43" stroke="#a78bfa" stroke-width="2.2"/>
+  <rect x="626" y="14" width="120" height="58" rx="9" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="2"/><text x="686" y="39" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">5. Serving</text><text x="686" y="57" text-anchor="middle" fill="var(--muted)" font-size="9">BI · ML · Reverse ETL</text>
+  <rect x="14" y="88" width="732" height="52" rx="9" fill="rgba(56,189,248,0.10)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="380" y="108" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">6 Core Undercurrents (Cutting Across Every Stage)</text>
+  <text x="380" y="128" text-anchor="middle" fill="var(--text)" font-size="10">Security · Data Mgmt &amp; Governance · DataOps · Data Architecture (FinOps) · Orchestration · Software Engineering</text>
+</svg>`;
+
+let lifeId = 'under';
+const LIFE_ITEMS = [
+  { id: 'gen', lbl: '1. Generation', a: '<strong>Source systems</strong> create raw data continuously.', b: 'OLTP databases, mobile apps, IoT sensors, third-party SaaS APIs.', c: 'Always ask: schema? update frequency? CDC vs full snapshot?' },
+  { id: 'stor', lbl: '2. Storage', a: 'Persistent home for raw and processed data.', b: 'Object storage (GCS/S3), Data Lakes, Warehouses (BigQuery/Snowflake), Lakehouses.', c: 'Balance cost (Pennies/GB) vs query speed &amp; ACID updates.' },
+  { id: 'ing', lbl: '3. Ingestion', a: 'Pipelines reliably move data from sources into storage.', b: '<strong>Batch</strong> (scheduled intervals) or <strong>Streaming</strong> (real-time events / CDC).', c: 'Make ingestion idempotent so retries never create duplicates.' },
+  { id: 'trn', lbl: '4. Transformation', a: 'Cleans, validates, joins &amp; models raw data into analytics-ready tables.', b: '<strong>Medallion</strong> (Bronze → Silver → Gold) &amp; <strong>Star Schema</strong> dimensional modeling.', c: 'Add automated dbt/Dataform tests (<code>not_null</code>, <code>unique</code>, relationships).' },
+  { id: 'srv', lbl: '5. Serving', a: 'Delivers clean data to downstream consumers.', b: '<strong>BI dashboards</strong>, <strong>ML models / features</strong>, or <strong>Reverse ETL</strong> back into apps.', c: 'Focus on freshness SLAs, fast reads &amp; clear semantic metrics.' },
+  { id: 'under', lbl: '6 Undercurrents', a: '<strong>Security &amp; Governance:</strong> IAM, encryption, PII masking, quality, lineage &amp; schema evolution.', b: '<strong>DataOps &amp; Architecture:</strong> Automated tests, CI/CD, observability, FinOps cost control, Batch vs Stream.', c: '<strong>Orchestration &amp; SWE:</strong> Airflow/Dagster/Prefect scheduling + modular, version-controlled, testable code.' },
+];
+function renderLifecycle() {
+  document.getElementById('lifeTabs').innerHTML = LIFE_ITEMS.map((x) => `<button type="button" class="seg-btn ${x.id === lifeId ? 'active' : ''}" data-id="${x.id}">${x.lbl}</button>`).join('');
+  document.getElementById('lifeTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { lifeId = b.dataset.id; renderLifecycle(); }));
+  const cur = LIFE_ITEMS.find((x) => x.id === lifeId);
+  document.getElementById('lifeCards').innerHTML = [
+    ['card why-card', 'What It Is', cur.a],
+    ['card ok-card', 'Examples &amp; Patterns', cur.b],
+    ['card warn-card', 'What To Watch', cur.c],
+  ].map(([cls, h, b]) => `<div class="${cls}"><strong>${h}</strong><span>${b}</span></div>`).join('');
+}
+
 // --- 0. Plain-English Glossary ---
 let glossCat = 'All';
 const GLOSSARY = [
@@ -263,6 +300,7 @@ document.getElementById('modGrid').innerHTML = [
   ['gcp-pde-hands-on / 05_orchestration ↗', 'Runnable Airflow / Cloud Composer DAG labs', `${PDE}/05_orchestration`],
 ].map(([n, d, url]) => `<a class="card" href="${url}" target="_blank" rel="noopener"><strong>${n}</strong><span>${d}</span></a>`).join('');
 
+renderLifecycle();
 renderGlossary();
 renderLake();
 renderIngest();

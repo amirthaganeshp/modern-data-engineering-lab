@@ -5,6 +5,26 @@ Beginner-friendly, visual companion to **[`gcp-pde-hands-on`](https://github.com
 - **Live Visual Lab:** https://amirthaganeshp.github.io/modern-data-engineering-lab/
 - **Hands-On GCP Companion:** https://github.com/amirthaganeshp/gcp-pde-hands-on
 
+## The Data Engineering Lifecycle (5 Stages) & 6 Undercurrents
+
+```text
+[1. Generation] ──► [2. Storage] ──► [3. Ingestion] ──► [4. Transformation] ──► [5. Serving]
+  (OLTP, Apps,        (GCS/S3,         (Batch vs          (Medallion: B→S→G,      (BI, ML,
+   IoT, APIs)          Lakehouse, BQ)   Streaming/CDC)     Star Schema, dbt)       Reverse ETL)
+
+═══ 6 Core Undercurrents cutting across EVERY stage ═══
+Security · Data Mgmt & Governance · DataOps · Data Architecture (FinOps) · Orchestration · Software Eng
+```
+
+### Essential Tools & Skills
+| Domain | Core Technologies |
+|---|---|
+| **Languages** | SQL (querying/modeling), Python (scripting/pipelines), Scala/Java |
+| **Processing Engines** | Apache Spark, Apache Flink, Apache Beam, dbt / Dataform |
+| **Streaming & Messaging** | Apache Kafka, Redpanda, Google Cloud Pub/Sub |
+| **Storage & Warehouses** | BigQuery, Snowflake, Databricks, Amazon Redshift, PostgreSQL |
+| **Orchestration** | Apache Airflow, Dagster, Prefect, Cloud Composer |
+
 ## Modules
 
 | Folder | What You Learn | `gcp-pde-hands-on` Bridge |

@@ -35,7 +35,8 @@
         Zero-jargon visual companion to <strong><code>gcp-pde-hands-on</code></strong>: learn how raw data flows from <strong>Bronze → Silver → Gold</strong>, how <strong>dbt / Dataform</strong> build tested SQL lineage, how <strong>Airflow DAGs</strong> handle failures &amp; retries, and why <strong>PySpark Wide Shuffles</strong> cost time and money!
       </p>
       <div class="chap-pills">
-        <a href="#chGlossary">0. Glossary</a>
+        <a href="#chLifecycle">0A. Lifecycle &amp; 6 Undercurrents</a>
+        <a href="#chGlossary">0B. Glossary</a>
         <a href="#chLake">1. Lake vs Warehouse vs Lakehouse</a>
         <a href="#chIngest">1B. Ingestion &amp; Processing Tools</a>
         <a href="#chDbt">2. dbt &amp; Dataform</a>
@@ -43,6 +44,29 @@
         <a href="#chSpark">4. PySpark &amp; Batch vs Streaming</a>
         <a href="#chStorage">5. Storage Picker</a>
         <a href="#chMods">6. Guides &amp; PDE Bridge</a>
+      </div>
+    </section>
+
+    <section id="chLifecycle" class="panel section">
+      <div class="sec-head">
+        <h2>0A. The Data Engineering Lifecycle (5 Stages) &amp; 6 Core Undercurrents</h2>
+        <p>Click any stage or undercurrent to see how modern systems collect, store, transform, and serve raw data reliably.</p>
+      </div>
+      <div id="lifeSvg" class="chart-wrap" style="margin-bottom:10px;"></div>
+      <div id="lifeTabs" class="seg-buttons" style="margin-bottom:8px;"></div>
+      <div id="lifeCards" class="card-grid-3" style="margin-bottom:12px;"></div>
+      <strong style="font-size:12.5px;color:var(--accent);display:block;margin-bottom:6px;">Essential Tools &amp; Skills</strong>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12.2px;">
+          <thead><tr><th style="border:1px solid var(--border);padding:7px 10px;background:var(--surface-2);color:var(--accent);text-align:left;">Domain</th><th style="border:1px solid var(--border);padding:7px 10px;background:var(--surface-2);color:var(--accent);text-align:left;">Core Technologies</th></tr></thead>
+          <tbody>
+            <tr><td style="border:1px solid var(--border);padding:7px 10px;"><strong>Languages</strong></td><td style="border:1px solid var(--border);padding:7px 10px;">SQL (querying/modeling), Python (scripting/pipelines), Scala/Java</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:7px 10px;"><strong>Processing Engines</strong></td><td style="border:1px solid var(--border);padding:7px 10px;">Apache Spark, Apache Flink, Apache Beam, dbt / Dataform</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:7px 10px;"><strong>Streaming &amp; Messaging</strong></td><td style="border:1px solid var(--border);padding:7px 10px;">Apache Kafka, Redpanda, Google Cloud Pub/Sub</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:7px 10px;"><strong>Storage &amp; Warehouses</strong></td><td style="border:1px solid var(--border);padding:7px 10px;">BigQuery, Snowflake, Databricks, Amazon Redshift, PostgreSQL</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:7px 10px;"><strong>Orchestration</strong></td><td style="border:1px solid var(--border);padding:7px 10px;">Apache Airflow, Dagster, Prefect, Cloud Composer</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -170,6 +194,6 @@
   <footer class="wrap footer">
     <span>Built from <a href="https://github.com/amirthaganeshp/modern-data-engineering-lab" target="_blank" rel="noopener">modern-data-engineering-lab</a> · Companion to <a href="https://github.com/amirthaganeshp/gcp-pde-hands-on" target="_blank" rel="noopener">gcp-pde-hands-on</a></span>
   </footer>
-  <script src="app.js?v=20261220b" defer></script>
+  <script src="app.js?v=20261220c" defer></script>
 </body>
 </html>
