@@ -1,8 +1,15 @@
-# 01 · Ingestion, Storage & Medallion Architecture
+# 01 · Data Lakes, Warehouses, Lakehouses, Ingestion & Storage
 
 Mirrors `01_ingestion/`, `06_storage_decisions/`, and `07_migration_cdc/` in **`gcp-pde-hands-on`**.
 
-## 1. Medallion Architecture (Bronze → Silver → Gold)
+## 1. Data Warehouse vs Data Lake vs Data Lakehouse
+| Architecture | What You Store | Pros | Watch Out For |
+|---|---|---|---|
+| **Data Warehouse** (BigQuery, Snowflake) | Clean, structured SQL tables | Ultra-fast BI dashboards, ACID transactions | Expensive for huge raw files/images |
+| **Data Lake** (GCS / S3 + Parquet/JSON) | Raw anything (logs, CSVs, images, audio) | Dirt cheap, stores data before knowing how you'll use it | Can become a **"Data Swamp"** (no schema/quality/updates!) |
+| **Data Lakehouse** (Iceberg / Delta / BigLake) | Open Parquet files + ACID metadata layer | **Best of both!** Cheap storage + time-travel + updates + BI & ML | Needs periodic file compaction & governance |
+
+## 2. Medallion Architecture (Bronze → Silver → Gold)
 ```text
 Sources (APIs, DBs, Kafka/PubSub)
     ──► Bronze (Raw Landing — immutable history, JSON/Parquet)
@@ -10,16 +17,16 @@ Sources (APIs, DBs, Kafka/PubSub)
     ──► Gold   (Business Marts — aggregated KPIs for BI & ML)
 ```
 
-## 2. Picking the Right Storage Engine
+## 3. Data Ingestion Tools (How Data Enters Your Platform)
+| Ingestion Pattern | Popular Tools | Everyday Analogy | Best For |
+|---|---|---|---|
+| **Batch / ELT Connectors** | `Fivetran`, `Airbyte`, `BigQuery DTS`, `gsutil / API scripts` | Daily delivery truck | SaaS apps (Stripe, Salesforce), CSV drops, hourly/nightly syncs |
+| **CDC (Change Data Capture)** | `Debezium`, `GCP Datastream`, `AWS DMS` | Reading only *edited lines* in a doc | Syncing live production DBs without heavy full-table queries |
+| **Event Streaming** | `Apache Kafka`, `Google Pub/Sub`, `AWS Kinesis` | Conveyor belt running 24/7 | Clickstreams, IoT sensors, real-time fraud alerts |
 
-| Storage Option | Best For | Key Strength |
-|---|---|---|
-| **Cloud Storage + Parquet** | Cheap raw/data lake landing, ML datasets | Columnar compression, pennies per GB |
-| **Apache Iceberg / BigLake** | Open lakehouse tables across Spark & BigQuery | ACID updates, schema evolution, time travel |
-| **BigQuery** | Serverless SQL analytics & BI warehouses | Separates storage & compute, auto-scaling |
-| **Cloud SQL / AlloyDB** | Operational OLTP apps (orders, logins) | Fast single-row reads/writes with transactions |
-| **Pub/Sub + Dataflow** | Real-time event ingestion & streaming transforms | Millions of events/sec with windowing |
-
-## 3. ETL vs ELT & CDC
-- **Modern default = ELT:** Land raw data cheaply first, then transform with **dbt / Dataform** inside the warehouse where compute scales automatically.
-- **CDC (Change Data Capture):** Reads database transaction logs (e.g., Datastream) to capture `INSERT / UPDATE / DELETE` continuously without hammering production tables.
+## 4. Data Storage Options Quick Guide
+- **Object Storage (GCS / S3 + Parquet):** Cheap raw landing zone & ML artifacts.
+- **Open Table Formats (Apache Iceberg / Delta Lake / Hudi):** Turns a Data Lake into a Lakehouse (ACID, deletes, time travel).
+- **Cloud Data Warehouse (BigQuery / Snowflake / Redshift):** Serverless SQL analytics for BI.
+- **OLTP Databases (Cloud SQL / Postgres / Spanner):** Live app transactions (orders, logins).
+- **NoSQL / Low-Latency (Bigtable / Redis / DynamoDB):** Sub-10ms lookups & caches.

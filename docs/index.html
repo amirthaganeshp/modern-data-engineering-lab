@@ -35,11 +35,12 @@
         Zero-jargon visual companion to <strong><code>gcp-pde-hands-on</code></strong>: learn how raw data flows from <strong>Bronze → Silver → Gold</strong>, how <strong>dbt / Dataform</strong> build tested SQL lineage, how <strong>Airflow DAGs</strong> handle failures &amp; retries, and why <strong>PySpark Wide Shuffles</strong> cost time and money!
       </p>
       <div class="chap-pills">
-        <a href="#chGlossary">0. Plain-English Glossary</a>
-        <a href="#chPipe">1. End-to-End Pipeline Map</a>
+        <a href="#chGlossary">0. Glossary</a>
+        <a href="#chLake">1. Lake vs Warehouse vs Lakehouse</a>
+        <a href="#chIngest">1B. Ingestion &amp; Processing Tools</a>
         <a href="#chDbt">2. dbt &amp; Dataform</a>
-        <a href="#chAirflow">3. Airflow DAG Simulator</a>
-        <a href="#chSpark">4. PySpark Shuffles</a>
+        <a href="#chAirflow">3. Airflow Orchestrator Deep Dive</a>
+        <a href="#chSpark">4. PySpark &amp; Batch vs Streaming</a>
         <a href="#chStorage">5. Storage Picker</a>
         <a href="#chMods">6. Guides &amp; PDE Bridge</a>
       </div>
@@ -67,6 +68,38 @@
       <div id="pipeSvg" class="chart-wrap"></div>
     </section>
 
+    <section id="chLake" class="panel section">
+      <div class="sec-head row-between">
+        <div>
+          <h2>1A. Data Warehouse vs Data Lake vs Data Lakehouse</h2>
+          <p>Why did teams move from rigid Warehouses → cheap Data Lakes (risking a <em>Data Swamp</em>!) → modern <strong>Lakehouses</strong> (Iceberg / Delta / BigLake)?</p>
+        </div>
+        <div id="lakeTabs" class="seg-buttons"></div>
+      </div>
+      <div id="lakeSvg" class="chart-wrap" style="margin-bottom:10px;"></div>
+      <div id="lakeCards" class="card-grid-3"></div>
+    </section>
+
+    <section id="chIngest" class="section two-col">
+      <div class="panel">
+        <div class="sec-head">
+          <h2>1B-1. Data Ingestion Tools (How Data Enters)</h2>
+          <p>Pick an ingestion style to compare tools, analogies, and when to use each.</p>
+        </div>
+        <div id="ingTabs" class="seg-buttons" style="margin-bottom:10px;"></div>
+        <div id="ingCards" class="card-grid"></div>
+      </div>
+      <div class="panel">
+        <div class="sec-head">
+          <h2>1B-2. Data Processing: Batch vs Streaming</h2>
+          <p>Compare <strong>Batch</strong> (truckloads), <strong>Micro-Batch</strong> (mini-vans), and <strong>True Streaming</strong> (24/7 conveyor belt).</p>
+        </div>
+        <div id="procTabs" class="seg-buttons" style="margin-bottom:10px;"></div>
+        <div id="procSvg" class="chart-wrap" style="margin-bottom:8px;"></div>
+        <div id="procMeta" class="meta-bar"></div>
+      </div>
+    </section>
+
     <section id="chDbt" class="panel section">
       <div class="sec-head row-between">
         <div>
@@ -92,6 +125,11 @@
         </div>
         <div id="dagSvg" class="chart-wrap"></div>
         <div id="dagMeta" class="meta-bar"></div>
+        <div style="margin-top:12px;">
+          <strong style="font-size:12.5px;color:var(--accent);display:block;margin-bottom:6px;">Airflow Orchestrator Deep Dive (Click Any Concept!)</strong>
+          <div id="afTabs" class="seg-buttons" style="margin-bottom:8px;"></div>
+          <div id="afCard" class="card why-card"></div>
+        </div>
       </div>
 
       <div id="chSpark" class="panel">
@@ -132,6 +170,6 @@
   <footer class="wrap footer">
     <span>Built from <a href="https://github.com/amirthaganeshp/modern-data-engineering-lab" target="_blank" rel="noopener">modern-data-engineering-lab</a> · Companion to <a href="https://github.com/amirthaganeshp/gcp-pde-hands-on" target="_blank" rel="noopener">gcp-pde-hands-on</a></span>
   </footer>
-  <script src="app.js?v=20261220a" defer></script>
+  <script src="app.js?v=20261220b" defer></script>
 </body>
 </html>

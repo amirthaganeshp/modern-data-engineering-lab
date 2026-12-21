@@ -50,6 +50,81 @@ document.getElementById('pipeSvg').innerHTML = `
   <rect x="176" y="108" width="466" height="22" rx="6" fill="rgba(56,189,248,0.12)" stroke="var(--border)"/><text x="409" y="123" text-anchor="middle" fill="var(--accent)" font-size="9.8" font-weight="700">Orchestrated by Airflow / Cloud Composer (05_orchestration) · Governed by IAM &amp; Lineage (10_governance)</text>
 </svg>`;
 
+// --- 1A. Data Warehouse vs Data Lake vs Data Lakehouse ---
+let lakeId = 'lakehouse';
+const LAKES = {
+  warehouse: {
+    lbl: 'Data Warehouse',
+    what: '<strong>Clean, structured SQL tables</strong> (BigQuery, Snowflake, Redshift) optimized for fast BI reporting.',
+    pros: 'ACID transactions, strict schemas, blazing SQL dashboards, easy governance.',
+    cons: 'Expensive for huge raw JSON/logs/images; less flexible for unstructured ML data.',
+    svg: () => `<svg viewBox="0 0 760 140"><rect x="30" y="24" width="170" height="90" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="115" y="54" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">Structured Sources</text><text x="115" y="74" text-anchor="middle" fill="var(--text)" font-size="10">Orders · CRM · ERP</text><text x="115" y="92" text-anchor="middle" fill="var(--muted)" font-size="9">Fixed schema required</text><line x1="200" y1="69" x2="270" y2="69" stroke="#38bdf8" stroke-width="2.5"/><rect x="270" y="18" width="230" height="102" rx="10" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="2.2"/><text x="385" y="48" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">Data Warehouse</text><text x="385" y="70" text-anchor="middle" fill="var(--text)" font-size="10">Proprietary columnar tables</text><text x="385" y="90" text-anchor="middle" fill="var(--muted)" font-size="9.5">BigQuery · Snowflake · Redshift</text><line x1="500" y1="69" x2="564" y2="69" stroke="#34d399" stroke-width="2.5"/><rect x="564" y="24" width="166" height="90" rx="10" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="2"/><text x="647" y="58" text-anchor="middle" fill="#a78bfa" font-size="11.5" font-weight="700">BI Dashboards</text><text x="647" y="78" text-anchor="middle" fill="var(--text)" font-size="10">Tableau · Looker · Power BI</text></svg>`,
+  },
+  lake: {
+    lbl: 'Data Lake',
+    what: '<strong>Cheap object storage</strong> (GCS / S3) holding raw CSV, JSON, Parquet, logs, images &amp; audio.',
+    pros: 'Pennies per GB, schema-on-read (save first, figure out later!), ideal for raw ML &amp; archives.',
+    cons: 'Without governance &amp; metadata, turns into a <strong>Data Swamp</strong> (slow, duplicate, hard to update!).',
+    svg: () => `<svg viewBox="0 0 760 140"><rect x="30" y="24" width="170" height="90" rx="10" fill="rgba(251,146,60,0.16)" stroke="#fb923c" stroke-width="2"/><text x="115" y="54" text-anchor="middle" fill="#fb923c" font-size="11.5" font-weight="700">Any Raw Data</text><text x="115" y="74" text-anchor="middle" fill="var(--text)" font-size="10">JSON · CSV · Logs · Images</text><text x="115" y="92" text-anchor="middle" fill="var(--muted)" font-size="9">No schema needed upfront</text><line x1="200" y1="69" x2="270" y2="69" stroke="#fb923c" stroke-width="2.5"/><rect x="270" y="18" width="230" height="102" rx="10" fill="rgba(251,146,60,0.14)" stroke="#fb923c" stroke-width="2.2" stroke-dasharray="6,4"/><text x="385" y="48" text-anchor="middle" fill="#fb923c" font-size="12" font-weight="700">Data Lake (GCS / S3)</text><text x="385" y="70" text-anchor="middle" fill="var(--text)" font-size="10">Cheap raw files — NO ACID</text><text x="385" y="90" text-anchor="middle" fill="#f43f5e" font-size="9.5">⚠ Swamp risk without catalog!</text><line x1="500" y1="69" x2="564" y2="69" stroke="#38bdf8" stroke-width="2.5"/><rect x="564" y="24" width="166" height="90" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="647" y="58" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">Spark / ML Jobs</text><text x="647" y="78" text-anchor="middle" fill="var(--text)" font-size="10">Batch ETL · Deep Learning</text></svg>`,
+  },
+  lakehouse: {
+    lbl: 'Data Lakehouse ★',
+    what: '<strong>Open Parquet files + ACID metadata layer</strong> (Apache Iceberg, Delta Lake, Hudi, BigLake).',
+    pros: '<strong>Best of both!</strong> Cheap lake storage + Warehouse SQL speed + ACID updates + <em>Time Travel</em> + zero lock-in!',
+    cons: 'Needs periodic small-file compaction &amp; clear catalog governance.',
+    svg: () => `<svg viewBox="0 0 760 140"><rect x="24" y="20" width="150" height="96" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="99" y="52" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">All Sources</text><text x="99" y="72" text-anchor="middle" fill="var(--text)" font-size="9.8">DBs · APIs · Streams</text><text x="99" y="90" text-anchor="middle" fill="var(--muted)" font-size="9">Images · Logs · Tables</text><line x1="174" y1="68" x2="220" y2="68" stroke="#34d399" stroke-width="2.5"/><rect x="220" y="14" width="320" height="108" rx="10" fill="rgba(52,211,153,0.14)" stroke="#34d399" stroke-width="2.2"/><text x="380" y="38" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">Data Lakehouse (Open Standard)</text><rect x="240" y="48" width="280" height="28" rx="6" fill="rgba(167,139,250,0.22)" stroke="#a78bfa"/><text x="380" y="66" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">Metadata Layer: Iceberg / Delta (ACID · Time Travel)</text><rect x="240" y="84" width="280" height="28" rx="6" fill="rgba(56,189,248,0.2)" stroke="#38bdf8"/><text x="380" y="102" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">Cheap Storage: GCS / S3 + Parquet Files</text><line x1="540" y1="68" x2="584" y2="68" stroke="#a78bfa" stroke-width="2.5"/><rect x="584" y="20" width="152" height="96" rx="10" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="2"/><text x="660" y="52" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">BI + SQL + ML</text><text x="660" y="72" text-anchor="middle" fill="var(--text)" font-size="9.8">BigQuery · Spark · DuckDB</text><text x="660" y="90" text-anchor="middle" fill="var(--muted)" font-size="9">1 copy, many engines!</text></svg>`,
+  },
+};
+function renderLake() {
+  document.getElementById('lakeTabs').innerHTML = Object.entries(LAKES).map(([id, o]) => `<button type="button" class="seg-btn ${id === lakeId ? 'active' : ''}" data-id="${id}">${o.lbl}</button>`).join('');
+  document.getElementById('lakeTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { lakeId = b.dataset.id; renderLake(); }));
+  const c = LAKES[lakeId];
+  document.getElementById('lakeSvg').innerHTML = c.svg();
+  document.getElementById('lakeCards').innerHTML = [
+    ['card why-card', c.lbl, c.what],
+    ['card ok-card', 'Strengths', c.pros],
+    ['card warn-card', 'Watch Out For', c.cons],
+  ].map(([cls, h, b]) => `<div class="${cls}"><strong>${h}</strong><span>${b}</span></div>`).join('');
+}
+
+// --- 1B-1. Data Ingestion Tools ---
+let ingId = 'batch';
+const ING_TOOLS = {
+  batch: { lbl: 'Batch / Connectors', analogy: 'Daily delivery truck', tools: 'Fivetran, Airbyte, BigQuery DTS, API/CSV scripts', best: 'SaaS apps (Stripe, Salesforce), nightly/hourly syncs, CSV drops.' },
+  cdc: { lbl: 'CDC (DB Logs)', analogy: 'Reading only edited lines in a doc', tools: 'Debezium, GCP Datastream, AWS DMS', best: 'Live Postgres/MySQL replicas without hammering prod with SELECT *.' },
+  stream: { lbl: 'Event Streaming', analogy: '24/7 moving conveyor belt', tools: 'Apache Kafka, Google Pub/Sub, AWS Kinesis', best: 'Clickstreams, IoT sensors, instant fraud &amp; delivery tracking.' },
+};
+function renderIngest() {
+  document.getElementById('ingTabs').innerHTML = Object.entries(ING_TOOLS).map(([id, o]) => `<button type="button" class="seg-btn ${id === ingId ? 'active' : ''}" data-id="${id}">${o.lbl}</button>`).join('');
+  document.getElementById('ingTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { ingId = b.dataset.id; renderIngest(); }));
+  const c = ING_TOOLS[ingId];
+  document.getElementById('ingCards').innerHTML = [
+    ['card why-card', 'Everyday Analogy', c.analogy],
+    ['card ok-card', 'Popular Tools', c.tools],
+    ['card', 'Best Used For', c.best],
+  ].map(([cls, h, b]) => `<div class="${cls}"><strong>${h}</strong><span>${b}</span></div>`).join('');
+}
+
+// --- 1B-2. Data Processing: Batch vs Micro-Batch vs Streaming ---
+let procId = 'stream';
+const PROCS = {
+  batch: { lbl: 'Batch', lat: 'Minutes – Hours', tools: 'BigQuery, dbt, PySpark, Polars', note: 'Collects a full day/hour of data, then processes it in 1 big efficient wave.' },
+  micro: { lbl: 'Micro-Batch', lat: '1 – 30 Seconds', tools: 'Spark Structured Streaming', note: 'Chops live events into tiny 5-second mini-batches for near-real-time dashboards.' },
+  stream: { lbl: 'True Streaming', lat: 'Milliseconds', tools: 'Apache Beam / Dataflow, Apache Flink', note: 'Processes every single event instantly as it arrives (with Windowing &amp; Watermarks).' },
+};
+function renderProc() {
+  document.getElementById('procTabs').innerHTML = Object.entries(PROCS).map(([id, o]) => `<button type="button" class="seg-btn ${id === procId ? 'active' : ''}" data-id="${id}">${o.lbl}</button>`).join('');
+  document.getElementById('procTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { procId = b.dataset.id; renderProc(); }));
+  const p = PROCS[procId];
+  const visual = procId === 'batch'
+    ? '<rect x="36" y="28" width="110" height="36" rx="6" fill="rgba(56,189,248,0.28)" stroke="#38bdf8"/><text x="91" y="50" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">12:00 AM Chunk</text><rect x="210" y="28" width="110" height="36" rx="6" fill="rgba(56,189,248,0.28)" stroke="#38bdf8"/><text x="265" y="50" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">Next Day Chunk</text>'
+    : procId === 'micro'
+      ? [0, 1, 2, 3, 4].map((i) => `<rect x="${22 + i * 74}" y="30" width="58" height="32" rx="5" fill="rgba(167,139,250,0.28)" stroke="#a78bfa"/><text x="${51 + i * 74}" y="50" text-anchor="middle" fill="var(--text)" font-size="9">5s #${i + 1}</text>`).join('')
+      : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<circle cx="${34 + i * 48}" cy="46" r="11" fill="rgba(52,211,153,0.35)" stroke="#34d399"/><text x="${34 + i * 48}" y="50" text-anchor="middle" fill="var(--text)" font-size="8.5" font-weight="700">e${i + 1}</text>`).join('');
+  document.getElementById('procSvg').innerHTML = `<svg viewBox="0 0 400 84">${visual}<line x1="16" y1="70" x2="384" y2="70" stroke="var(--border)"/><text x="200" y="81" text-anchor="middle" fill="var(--muted)" font-size="9">Time → · Latency: ${p.lat}</text></svg>`;
+  document.getElementById('procMeta').innerHTML = `<strong>${p.lbl} (${p.lat}):</strong> ${p.note} <em>Tools: ${p.tools}.</em>`;
+}
+
 // --- 2. dbt & Dataform Materializations + Lineage ---
 let dbtId = 'incremental';
 const DBTS = {
@@ -102,6 +177,23 @@ function renderDag() {
 document.getElementById('dagOkBtn').addEventListener('click', () => { dagMode = 'ok'; renderDag(); });
 document.getElementById('dagFailBtn').addEventListener('click', () => { dagMode = 'fail'; renderDag(); });
 document.getElementById('dagRetryBtn').addEventListener('click', () => { dagMode = 'ok'; renderDag(); });
+
+// --- 3B. Airflow Orchestrator Deep Dive Concepts ---
+let afId = 'dag';
+const AF_CONCEPTS = {
+  dag: { lbl: 'DAG & Schedule', body: '<strong>DAG (Directed Acyclic Graph):</strong> A Python blueprint listing tasks, arrows (<code>extract &gt;&gt; transform</code>), and a cron schedule (<code>@daily</code>). <em>Acyclic</em> means no infinite loops!' },
+  ops: { lbl: 'Operators', body: '<strong>Operators = Task Templates:</strong> <code>BashOperator</code> (shell), <code>PythonOperator</code> (glue code), <code>BigQueryInsertJobOperator</code> (SQL), <code>DataprocCreateBatchOperator</code> (PySpark). One operator = 1 task.' },
+  sensors: { lbl: 'Sensors', body: '<strong>Sensors wait for conditions</strong> (like a CSV landing in GCS). Always set <code>mode="reschedule"</code> in production so waiting tasks release their worker slot!' },
+  xcom: { lbl: 'XComs', body: '<strong>XCom = Tiny Mailbox</strong> for passing small metadata (e.g., row count or file path) between tasks. <em>Never pass big DataFrames through XCom</em> — write files to GCS instead!' },
+  retry: { lbl: 'Retries & Backfills', body: 'Set <code>retries=2</code> + alerts on failure. Always use <code>{{ ds }}</code> (logical date) instead of <code>datetime.now()</code> so historical <strong>backfills</strong> are 100% reproducible.' },
+  pools: { lbl: 'Pools & Idempotency', body: '<strong>Pools</strong> cap concurrent tasks so you don’t crash source DBs. <strong>Idempotency</strong> (date-partitioned <code>MERGE</code> / <code>DELETE+INSERT</code>) guarantees re-runs never duplicate rows.' },
+  thin: { lbl: 'Thin Orchestrator', body: '<strong>Golden Rule:</strong> Airflow is the <em>conductor</em>, not the musician! Keep Airflow lightweight — delegate heavy crunching to <strong>BigQuery, dbt, Spark, or Dataflow</strong>.' },
+};
+function renderAf() {
+  document.getElementById('afTabs').innerHTML = Object.entries(AF_CONCEPTS).map(([id, o]) => `<button type="button" class="seg-btn ${id === afId ? 'active' : ''}" data-id="${id}">${o.lbl}</button>`).join('');
+  document.getElementById('afTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { afId = b.dataset.id; renderAf(); }));
+  document.getElementById('afCard').innerHTML = AF_CONCEPTS[afId].body;
+}
 
 // --- 4. PySpark Narrow vs Wide Shuffles ---
 let sparkType = 'wide';
@@ -172,7 +264,11 @@ document.getElementById('modGrid').innerHTML = [
 ].map(([n, d, url]) => `<a class="card" href="${url}" target="_blank" rel="noopener"><strong>${n}</strong><span>${d}</span></a>`).join('');
 
 renderGlossary();
+renderLake();
+renderIngest();
+renderProc();
 renderDbt();
 renderDag();
+renderAf();
 renderSpark();
 renderStorage();
